@@ -209,3 +209,89 @@ INSERT INTO PRESCRIPTION_MEDICINE
 VALUES (701, 601, '500 mg', 'Twice daily', '5 days'),
        (701, 602, '250 mg', 'Three times daily', '7 days'),
        (702, 603, '1000 IU', 'Once daily', '30 days');
+
+-- TASK 3
+-- STUDENT 1
+SELECT patient_id, patient_name, phone
+FROM PATIENT
+WHERE gender = 'Female';
+
+-- JOIN QUERY
+SELECT A.appointment_id, P.patient_name,
+       S.staff_name AS doctor_name, A.appointment_date
+FROM APPOINTMENT A, PATIENT P, DOCTOR D, STAFF S
+WHERE A.patient_id = P.patient_id
+  AND A.doctor_id = D.staff_id
+  AND D.staff_id = S.staff_id;
+
+-- STUDENT2 Query 1: 
+SELECT patient_id, patient_name
+FROM PATIENT
+WHERE patient_id IN
+      (SELECT patient_id
+       FROM APPOINTMENT
+       WHERE status = 'Completed');
+-- Query 2       
+SELECT patient_id, COUNT(*) AS number_of_appointments
+FROM APPOINTMENT
+GROUP BY patient_id;
+
+-- Query 1: Display the treatment after the update
+SELECT treatment_id, treatment_name, treatment_cost
+FROM TREATMENT
+WHERE treatment_id = 502;
+
+UPDATE TREATMENT
+SET treatment_cost = 85.00
+WHERE treatment_id = 502;
+
+SELECT treatment_id, treatment_name, treatment_cost
+FROM TREATMENT
+WHERE treatment_id = 502;
+
+-- Query 2: Display the cancelled appointment before deleting it
+SELECT appointment_id, appointment_date, status
+FROM APPOINTMENT
+WHERE appointment_id = 404;
+-- DELETE statement
+DELETE FROM APPOINTMENT
+WHERE appointment_id = 404;
+
+SELECT appointment_id, appointment_date, status
+FROM APPOINTMENT;
+
+-- Query 1: Create a view containing useful appointment details
+CREATE VIEW APPOINTMENT_DETAILS AS
+SELECT A.appointment_id, A.appointment_date, A.appointment_time,
+       P.patient_name, S.staff_name AS doctor_name,
+       R.room_number, A.status
+FROM APPOINTMENT A, PATIENT P, DOCTOR D, STAFF S, ROOM R
+WHERE A.patient_id = P.patient_id
+  AND A.doctor_id = D.staff_id
+  AND D.staff_id = S.staff_id
+  AND A.room_id = R.room_id;
+-- Display the view:
+SELECT *
+FROM APPOINTMENT_DETAILS;
+
+-- Query 2: Create a trigger that changes the payment status 
+CREATE TRIGGER UPDATE_PAYMENT_STATUS
+AFTER INSERT ON PAYMENT
+FOR EACH ROW
+UPDATE APPOINTMENT
+SET payment_status = 'Paid'
+WHERE appointment_id = NEW.appointment_id;
+
+-- Query 2: Display the status before inserting the payment 
+SELECT appointment_id, payment_status
+FROM APPOINTMENT
+WHERE appointment_id = 401;
+
+-- Inserting a payment activates the trigger 
+INSERT INTO PAYMENT
+VALUES (801, 401, 230.00, '2026-07-10', 'Card');
+
+-- Query 2: Display the status after the trigger is activated 
+SELECT appointment_id, payment_status
+FROM APPOINTMENT
+WHERE appointment_id = 401;
