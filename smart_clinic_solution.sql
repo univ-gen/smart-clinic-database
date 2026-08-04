@@ -1,6 +1,6 @@
 
 
--- Tak2: STUDENT 1
+-- Tak2: RENAD
 -- Creates the database and the DEPARTMENT, STAFF, and PATIENT tables.
 
 CREATE  DATABASE Smart_Clinic_DB;
@@ -34,7 +34,7 @@ CREATE TABLE PATIENT (
 );
 
 
--- Tak2:STUDENT 2
+-- Tak2:DANAH
 -- Creates the DOCTOR and NURSE subclasses, ROOM, and APPOINTMENT tables.
 
 CREATE TABLE DOCTOR (
@@ -79,7 +79,7 @@ CREATE TABLE APPOINTMENT (
 );
 
 
--- Tak2:STUDENT 3
+-- Tak2:DANA
 --  Creates TREATMENT, APPOINTMENT_TREATMENT, and MEDICINE.
    
 
@@ -111,7 +111,7 @@ CREATE TABLE MEDICINE (
 );
 
 
--- Tak2: STUDENT 4
+-- Tak2: LAYLA
 -- Creates PRESCRIPTION, PRESCRIPTION_MEDICINE, and PAYMENT.
   
 
@@ -149,6 +149,7 @@ CREATE TABLE PAYMENT (
 -- ------------------------------------------
 -- insert sample of data for each table
 -- ------------------------------------------
+-- RENAD
 INSERT INTO DEPARTMENT
 VALUES (1, 'General Medicine', 'First Floor'),
        (2, 'Pediatrics', 'Second Floor'),
@@ -164,7 +165,7 @@ INSERT INTO PATIENT
 VALUES (201, 'Laila Mohammed', '1998-05-12', 'Female', '0551111111'),
        (202, 'Yousef Ahmed', '2015-11-03', 'Male', '0552222222'),
        (203, 'Nora Saeed', '1987-08-25', 'Female', '0553333333');
-
+-- DANAH
 INSERT INTO DOCTOR
 VALUES (101, 'General Medicine', 'LIC-1001'),
        (102, 'Pediatrics', 'LIC-1002');
@@ -177,7 +178,7 @@ INSERT INTO ROOM
 VALUES (301, 'R101', 'Consultation'),
        (302, 'R201', 'Pediatrics'),
        (303, 'R102', 'Treatment');
-
+-- DANA
 INSERT INTO APPOINTMENT
 VALUES (401, '2026-07-10', '09:00:00', 'Completed', 'Unpaid', 201, 101, 301),
        (402, '2026-07-11', '10:30:00', 'Scheduled', 'Unpaid', 202, 102, 302),
@@ -195,7 +196,7 @@ VALUES (401, 501, 'General consultation'),
        (402, 501, 'Pediatric consultation'),
        (403, 501, 'Follow-up consultation'),
        (403, 503, 'Seasonal vaccination');
-
+-- LAYLA
 INSERT INTO MEDICINE
 VALUES (601, 'Paracetamol', 15.00),
        (602, 'Amoxicillin', 30.00),
@@ -211,12 +212,12 @@ VALUES (701, 601, '500 mg', 'Twice daily', '5 days'),
        (702, 603, '1000 IU', 'Once daily', '30 days');
 
 -- TASK 3
--- STUDENT 1
+-- RENAD
 SELECT patient_id, patient_name, phone
 FROM PATIENT
 WHERE gender = 'Female';
 
--- JOIN QUERY
+-- RENAD: JOIN QUERY
 SELECT A.appointment_id, P.patient_name,
        S.staff_name AS doctor_name, A.appointment_date
 FROM APPOINTMENT A, PATIENT P, DOCTOR D, STAFF S
@@ -224,18 +225,18 @@ WHERE A.patient_id = P.patient_id
   AND A.doctor_id = D.staff_id
   AND D.staff_id = S.staff_id;
 
--- STUDENT2 Query 1: 
+-- DANAH Query 1: 
 SELECT patient_id, patient_name
 FROM PATIENT
 WHERE patient_id IN
       (SELECT patient_id
        FROM APPOINTMENT
        WHERE status = 'Completed');
--- Query 2       
+-- DANAH Query 2       
 SELECT patient_id, COUNT(*) AS number_of_appointments
 FROM APPOINTMENT
 GROUP BY patient_id;
-
+-- DANA
 -- Query 1: Display the treatment after the update
 SELECT treatment_id, treatment_name, treatment_cost
 FROM TREATMENT
@@ -248,7 +249,7 @@ WHERE treatment_id = 502;
 SELECT treatment_id, treatment_name, treatment_cost
 FROM TREATMENT
 WHERE treatment_id = 502;
-
+-- DANA
 -- Query 2: Display the cancelled appointment before deleting it
 SELECT appointment_id, appointment_date, status
 FROM APPOINTMENT
@@ -259,7 +260,7 @@ WHERE appointment_id = 404;
 
 SELECT appointment_id, appointment_date, status
 FROM APPOINTMENT;
-
+-- LAYLA
 -- Query 1: Create a view containing useful appointment details
 CREATE VIEW APPOINTMENT_DETAILS AS
 SELECT A.appointment_id, A.appointment_date, A.appointment_time,
@@ -273,7 +274,7 @@ WHERE A.patient_id = P.patient_id
 -- Display the view:
 SELECT *
 FROM APPOINTMENT_DETAILS;
-
+-- LAYLA
 -- Query 2: Create a trigger that changes the payment status 
 CREATE TRIGGER UPDATE_PAYMENT_STATUS
 AFTER INSERT ON PAYMENT
@@ -281,7 +282,7 @@ FOR EACH ROW
 UPDATE APPOINTMENT
 SET payment_status = 'Paid'
 WHERE appointment_id = NEW.appointment_id;
-
+-- LAYLA
 -- Query 2: Display the status before inserting the payment 
 SELECT appointment_id, payment_status
 FROM APPOINTMENT
